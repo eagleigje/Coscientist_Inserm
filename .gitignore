@@ -1,0 +1,38 @@
+# Configuration locale et secrets
+config.toml
+.env
+.env.*
+config.local.py
+secrets/
+*.pem
+*.key
+
+# Environnements virtuels
+.venv/
+.venv-*/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# PyCharm / JetBrains
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Divers
+.DS_Store
+*.log
