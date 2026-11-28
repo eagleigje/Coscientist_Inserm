@@ -1,0 +1,34 @@
+# Modèle de configuration locale de CoScientist.
+# Copier ce fichier vers config.toml puis renseigner les valeurs.
+# config.toml est ignoré par Git et ne doit jamais être versionné.
+
+[entrez]
+email = "prenom.nom@example.org"
+
+[search]
+max_results = 3
+
+[llm]
+# Routeur utilisé lorsqu'une tâche ne précise pas explicitement le sien.
+default_router = "gemini"
+
+[llm.routers.gemini]
+api_key = "votre_cle_api_gemini"
+default_model = "gemini-3.5-flash"
+
+[llm.routers.openrouter]
+# Optionnel : décommentez les lignes ci-dessous pour utiliser OpenRouter.
+# Les variantes ":free" sont soumises à des quotas stricts (erreurs 429 fréquentes).
+# api_key = "sk-or-v1-..."
+# base_url = "https://openrouter.ai/api/v1"
+# default_model = "google/gemma-4-26b-a4b-it:free"
+
+# Traduction de la question française en requête PubMed.
+[llm.tasks.traduction]
+router = "gemini"
+model = "gemini-3.5-flash-lite"
+
+# Rédaction de la réponse RAG.
+[llm.tasks.reponse]
+router = "gemini"
+model = "gemini-3.5-flash"
