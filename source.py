@@ -9,22 +9,25 @@ from config import *
 
 
 def traduire_francais_vers_anglais(question_utilisateur_fr: str) -> str:
-    prompt_system = f"""
-    Tu es un expert en recherche bibliographique médicale. 
+
+    system_instruction = """ Tu es un expert en recherche bibliographique médicale. 
     Analyse la question en français ci-dessous et extrais uniquement les concepts médicaux majeurs (maximum 3 ou 4 concepts).
     Traduis ces concepts en anglais en utilisant le vocabulaire NATUREL et COURANT des chercheurs. 
     INTERDICTION absolue d'utiliser la syntaxe MeSH complexe.
     Relie-les avec l'opérateur "AND" et ajoute la balise "[tiab]" après chaque terme.
-    Ne fais aucune phrase. Ne mets pas de guillemets. Donne uniquement la requête finale.
-    
-    Question : {question_utilisateur_fr}
-    Requête PubMed :
-    """
-    reponse = client.models.generate_content(
-        model="gemini-3.5-flash-lite", 
-        contents=prompt_system
+    Ne fais aucune phrase. Ne mets pas de guillemets. Donne uniquement la requête finale."""
+
+    messages = [
+        {"role": "system", "content": system_instruction},
+        {"role": "user", "content": question_utilisateur_fr},
+    ]
+
+    reponse = client.chat.completions.create(
+        model=MODEL_OPEN_ROOTER,
+        messages=messages,
+        temperature=0,
     )
-    return reponse.text.strip()
+    return reponse.choices[0].message.content.strip()
 
 # =========================================================================
 # === 2. RECHERCHE ET TÉLÉCHARGEMENT OPTIMISÉ

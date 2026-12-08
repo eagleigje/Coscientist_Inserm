@@ -26,7 +26,7 @@ if __name__ == "__main__":
     else:
         contexte_propre, sources = extraire_contexte_et_sources(liste_ids)
 
-        prompt_system_rag = f"""
+        system_instruction = """
         Tu es un assistant médical expert et un chercheur scientifique rigoureux.
         
         CONSIGNES DE RÉPONSE :
@@ -35,23 +35,29 @@ if __name__ == "__main__":
         3. Exploite au maximum la précision technique du texte (mécanismes biologiques, biomarqueurs, résultats chiffrés, molécules, protocoles).
         4. Si les extraits ne contiennent pas les informations suffisantes pour répondre à la question, indique-le clairement et poliment sans inventer de faits.
         5. Structure ta réponse avec des sections claires (ex: synthèse, détails techniques/mécanismes, limites ou conclusions) et des puces si nécessaire.
-                
+        """
+        user_content = f"""
         --- EXTRAITS SCIENTIFIQUES NETTOYÉS ---
         {contexte_propre}
 
         --- QUESTION ---
         {question}
         """
+        messages = [
+            {"role": "system", "content": system_instruction},
+            {"role": "user", "content": user_content},
+        ]
 
         print("\nRecherche sur PubMed / PMC d'articles en cours...")
-        # On utilise flash "classique" (pas lite) pour un RAG performant sur des longs textes
-        reponse_rag = client.models.generate_content(
-            model="gemini-3.5-flash",
-            contents=prompt_system_rag
+        reponse = client.chat.completions.create(
+            model=MODEL_OPEN_ROOTER,
+            messages=messages,
+            temperature=0.1,  # Recommandé en RAG pour limiter les extrapolations
         )
+        reponse_rag = reponse.choices[0].message.content
 
         print("\n================ RÉPONSE DU RAG ================\n")
-        print(reponse_rag.text)
+        print(reponse_rag)
         print("\n==================== SOURCES ===================\n")
         
         for s in sources:
